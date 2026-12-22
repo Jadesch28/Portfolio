@@ -187,8 +187,8 @@ blocs:
     donnees: { couleur: '#E2B655' }
 ```
 
-Exemples complets : les quatre sections de `src/content/projets/expo-2028.md` (`ExpoSymbole`,
-`ExpoCharte`, `ExpoInterdits`, `ExpoTram`), dont les mouvements sont dans `src/scripts/expo-*.ts`.
+Exemples complets : les trois sections de `src/content/projets/expo-2028.md` (`ExpoSymbole`,
+`ExpoCharte`, `ExpoTram`), dont les mouvements sont dans `src/scripts/expo-*.ts`.
 
 Le composant reçoit le projet, l'étiquette, la note et les `donnees`. Le haut de la
 page, la fiche technique et le « projet suivant » restent communs à tous les projets (ce sont
