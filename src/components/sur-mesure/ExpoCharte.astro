@@ -1,0 +1,220 @@
+---
+// Expo 2028 : la charte de 16 pages en livret à feuilleter (boutons, flèches du clavier ou en tirant
+// la page). Sous 760 px ou sans JavaScript : une bande de pages qui défile.
+// Un clic sur une page l'agrandit, comme toutes les images du site. Mouvement : scripts/expo-charte.ts.
+import type { ImageMetadata } from 'astro';
+import { pageProjet } from '../../data/site';
+import type { Projet } from '../../data/projets';
+import BlocTitre from '../blocs/BlocTitre.astro';
+import DymoButton from '../DymoButton.astro';
+import ImageZoom from '../ImageZoom.astro';
+import Visuel from '../Visuel.astro';
+
+interface Props {
+  projet: Projet;
+  etiquette?: string;
+  note?: string;
+  donnees?: Record<string, unknown>;
+}
+
+const { etiquette, note, donnees } = Astro.props;
+const alts = (donnees?.pages ?? []) as string[];
+const fichiers = import.meta.glob<ImageMetadata>('../../assets/projets/expo-2028/charte-*.jpg', {
+  eager: true,
+  import: 'default',
+});
+const pages = Object.keys(fichiers)
+  .sort()
+  .map((cle, i) => ({ src: fichiers[cle], alt: `Page ${i + 1}. ${alts[i] ?? ''}`.trim() }));
+// Une feuille = un recto et un verso.
+const feuilles = Array.from({ length: Math.ceil(pages.length / 2) }, (_, i) =>
+  pages.slice(i * 2, i * 2 + 2),
+);
+---
+
+{etiquette && <BlocTitre etiquette={etiquette} note={note} noteMobile={pageProjet.glisse} />}
+<div class="livret rv1" data-livret style={`--n: ${feuilles.length}`}>
+  <div class="scene">
+    <div class="feuilles" role="group" aria-label={etiquette} data-feuilles>
+      {feuilles.map((faces, i) => (
+        <div class="feuille" style={`--z: ${feuilles.length - i}`} data-feuille>
+          {faces.map((page, f) => (
+            <div class:list={['face', f ? 'verso' : 'recto']} data-face>
+              <ImageZoom visuel={page}>
+                <Visuel
+                  visuel={page}
+                  widths={[640, 960, 1280, 1800]}
+                  sizes="(max-width: 760px) 84vw, 590px"
+                />
+              </ImageZoom>
+            </div>
+          ))}
+        </div>
+      ))}
+    </div>
+  </div>
+  <div class="commandes">
+    <DymoButton size="sm" variant="ghost" aria-label="Pages précédentes" data-reculer>
+      ←
+    </DymoButton>
+    <p class="hand position" role="status" data-position>
+      couverture
+    </p>
+    <DymoButton size="sm" variant="ghost" aria-label="Pages suivantes" data-avancer>
+      →
+    </DymoButton>
+  </div>
+</div>
+
+<script>
+  import '../../scripts/expo-charte';
+</script>
+
+<style>
+  .livret {
+    --format: 595.2 / 419.5; /* A5 horizontal */
+  }
+
+  .face {
+    background: #fff;
+  }
+
+  .face :global(img) {
+    -webkit-user-drag: none;
+    user-select: none;
+  }
+
+  /* Bande qui défile : mobile, ou sans JavaScript */
+  .feuilles {
+    display: flex;
+    gap: 14px;
+    margin: 0 -16px;
+    padding: 10px 16px 26px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+  }
+
+  .feuille {
+    display: contents;
+  }
+
+  .face {
+    flex: none;
+    width: min(84vw, 560px);
+    aspect-ratio: var(--format);
+    box-shadow: 0 12px 18px rgba(0, 0, 0, 0.4);
+    scroll-snap-align: center;
+  }
+
+  .commandes {
+    display: none;
+  }
+
+  @media (min-width: 760px) {
+    :global(.js) .scene {
+      position: relative;
+      width: min(100%, 1180px);
+      margin: 0 auto;
+      aspect-ratio: calc(2 * 595.2) / 419.5;
+      perspective: 2600px;
+    }
+
+    :global(.js) .feuilles {
+      position: absolute;
+      inset: 0;
+      display: block;
+      margin: 0;
+      padding: 0;
+      overflow: visible;
+      transform: translateX(var(--dx, -25%));
+      transform-style: preserve-3d;
+      transition: transform 0.9s var(--e-flip);
+      cursor: grab;
+      touch-action: pan-y;
+    }
+
+    :global(.js) .feuilles.est-tiree {
+      cursor: grabbing;
+    }
+
+    :global(.js) .feuille {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      display: block;
+      width: 50%;
+      height: 100%;
+      transform: translateZ(calc(var(--z) * 0.6px)) rotateY(var(--angle, 0deg));
+      transform-origin: 0 50%;
+      transform-style: preserve-3d;
+      transition: transform 0.9s var(--e-flip);
+    }
+
+    :global(.js) .est-tiree .feuille {
+      transition: none;
+    }
+
+    :global(.js) .face {
+      position: absolute;
+      inset: 0;
+      width: auto;
+      aspect-ratio: auto;
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.28);
+      backface-visibility: hidden;
+    }
+
+    :global(.js) .verso {
+      transform: rotateY(180deg);
+    }
+
+    /* Pli de la reliure */
+    :global(.js) .face::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(
+        90deg,
+        rgba(0, 0, 0, 0.26),
+        rgba(0, 0, 0, 0.05) 4%,
+        transparent 10%
+      );
+    }
+
+    :global(.js) .verso::after {
+      background: linear-gradient(
+        270deg,
+        rgba(0, 0, 0, 0.26),
+        rgba(0, 0, 0, 0.05) 4%,
+        transparent 10%
+      );
+    }
+
+    :global(.js) .commandes {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 22px;
+      margin-top: 36px;
+    }
+
+    .position {
+      min-width: 190px;
+      font-size: 26px;
+      line-height: 1.2;
+      text-align: center;
+      color: var(--mustard);
+    }
+
+    .commandes :global([aria-disabled='true']) {
+      cursor: default;
+      opacity: 0.4;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :global(.js) :is(.feuilles, .feuille) {
+      transition: none;
+    }
+  }
+</style>

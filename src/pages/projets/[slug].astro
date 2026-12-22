@@ -315,9 +315,11 @@ if (imageHero && d.video) {
     text-transform: capitalize;
   }
 
+  /* Hauteur du visuel, même si le texte est plus haut : le scotch et le polaroïd s'y accrochent */
   .hero-visuel {
     position: relative;
     flex: 1 1 640px;
+    align-self: flex-start;
     min-width: 0;
   }
 

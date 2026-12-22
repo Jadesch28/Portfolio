@@ -146,7 +146,7 @@ export const aPropos = {
         titre: 'Design graphique',
         texte:
           'Identités visuelles, logos, affiches et mise en page — trouver le ton juste d’une marque ou d’un univers.',
-        projets: ['rituel', 'nogozone', 'doudou-illustre'],
+        projets: ['rituel', 'expo-2028', 'nogozone', 'doudou-illustre'],
       },
       {
         titre: 'Motion design',

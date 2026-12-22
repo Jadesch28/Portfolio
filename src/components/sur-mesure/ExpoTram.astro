@@ -1,0 +1,134 @@
+---
+// Expo 2028 : les deux côtés du tram se croisent au fil du scroll, sur des règles en guise de rails.
+// Chaque tram ralentit et s'arrête au milieu de l'écran. Mouvement : scripts/expo-tram.ts.
+import cote1 from '../../assets/projets/expo-2028/tram-cote-1.png';
+import cote2 from '../../assets/projets/expo-2028/tram-cote-2.png';
+import type { Projet } from '../../data/projets';
+import BlocTitre from '../blocs/BlocTitre.astro';
+import ImageZoom from '../ImageZoom.astro';
+import Visuel from '../Visuel.astro';
+
+interface Props {
+  projet: Projet;
+  etiquette?: string;
+  note?: string;
+  donnees?: Record<string, unknown>;
+}
+
+const { etiquette, note } = Astro.props;
+const trams = [
+  {
+    sens: -1,
+    visuel: {
+      src: cote1,
+      alt: 'Un tram habillé aux couleurs de l’Expo : « Expo 2028 » en lettres géantes rouges et jaunes, de l’avant jaune à l’arrière rouge marqué « Brussels ».',
+      fond: 'sombre' as const,
+    },
+  },
+  {
+    sens: 1,
+    visuel: {
+      src: cote2,
+      alt: 'L’autre côté du tram : « Brussels » sur la partie jaune, puis « Expo 2028 » en lettres géantes jusqu’à l’avant rouge.',
+      fond: 'sombre' as const,
+    },
+  },
+];
+---
+
+{etiquette && <BlocTitre etiquette={etiquette} note={note} />}
+<div class="rue">
+  {trams.map(({ sens, visuel }) => (
+    <div class="voie" data-voie={sens}>
+      <span class="cable" />
+      <div class="tram" data-tram>
+        <ImageZoom visuel={visuel}>
+          <Visuel
+            visuel={visuel}
+            fit="naturel"
+            widths={[960, 1400, 1815]}
+            sizes="(max-width: 760px) 1000px, 94vw"
+          />
+        </ImageZoom>
+      </div>
+      <span class="rail" />
+    </div>
+  ))}
+</div>
+
+<script>
+  import '../../scripts/expo-tram';
+</script>
+
+<style>
+  /* Toute la largeur de l'écran (le surplus est coupé par .site) */
+  .rue {
+    display: grid;
+    gap: 56px;
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
+    overflow: hidden;
+    overflow: clip;
+  }
+
+  .voie {
+    --largeur: min(94vw, 1500px);
+    position: relative;
+    display: flex;
+    justify-content: center;
+    padding-bottom: 20px;
+  }
+
+  .tram {
+    position: relative;
+    z-index: 1;
+    flex: none;
+    width: var(--largeur);
+    will-change: transform;
+  }
+
+  .cable {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 1.5px;
+    background: rgba(237, 230, 211, 0.55);
+  }
+
+  /* Le rail : une règle graduée */
+  .rail {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 22px;
+    border-top: 1.5px solid var(--amber-border);
+    background-color: var(--amber);
+    background-image:
+      repeating-linear-gradient(90deg, rgba(70, 35, 5, 0.7) 0 1px, transparent 1px 7.8px),
+      repeating-linear-gradient(90deg, rgba(70, 35, 5, 0.75) 0 1.5px, transparent 1.5px 39px);
+    background-repeat: no-repeat;
+    background-size:
+      100% 7px,
+      100% 14px;
+    box-shadow: 0 10px 14px rgba(0, 0, 0, 0.28);
+  }
+
+  @media (max-width: 759.98px) {
+    .rue {
+      gap: 30px;
+    }
+
+    /* Plus large que l'écran : il défile d'un bout à l'autre pendant le scroll */
+    .voie {
+      --largeur: 1000px;
+    }
+  }
+
+  @media (max-width: 759.98px) and (prefers-reduced-motion: reduce) {
+    .voie {
+      --largeur: calc(100vw - 16px);
+    }
+  }
+</style>

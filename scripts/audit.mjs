@@ -13,6 +13,7 @@ const pages = [
   '/projets/doudou-illustre',
   '/projets/nogozone',
   '/projets/repetition-critique',
+  '/projets/expo-2028',
   '/a-propos',
   '/contact',
   '/404',

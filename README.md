@@ -62,7 +62,7 @@ Ces deux pages n'existent pas sur le site en ligne.
 
 Un projet = **un fichier Markdown** dans `src/content/projets/` et ses images dans
 `src/assets/projets/<nom-du-projet>/`. La carte de l'accueil, le carnet sommaire, le compteur
-« 05 projets », le menu mobile, le « projet suivant » et la page du projet se mettent à jour
+« 06 projets », le menu mobile, le « projet suivant » et la page du projet se mettent à jour
 tout seuls.
 
 ### 1. Créer le fichier
@@ -76,7 +76,7 @@ Copier ce modèle en haut du fichier et l'adapter :
 
 ```yaml
 ---
-numero: 6 # ordre d'affichage (1 = premier)
+numero: 7 # ordre d'affichage (1 = premier)
 titre: Mon projet
 titreCourt: Mon projet # pour les étiquettes Dymo et le carnet
 categorie: Affiche · illustration
@@ -186,6 +186,9 @@ blocs:
     titre: L'écran
     donnees: { couleur: '#E2B655' }
 ```
+
+Exemples complets : les quatre sections de `src/content/projets/expo-2028.md` (`ExpoSymbole`,
+`ExpoCharte`, `ExpoInterdits`, `ExpoTram`), dont les mouvements sont dans `src/scripts/expo-*.ts`.
 
 Le composant reçoit le projet, l'étiquette, la note et les `donnees`. Le haut de la
 page, la fiche technique et le « projet suivant » restent communs à tous les projets (ce sont
